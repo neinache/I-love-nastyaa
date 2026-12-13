@@ -152,7 +152,7 @@
         }
     `;
     document.head.appendChild(style);
-    async function sendWishesToKirill(ids, limitBarEl) {
+    function sendWishesToKirill(ids, limitBarEl) {
         if (localStorage.getItem("nastya_wishes_sent") === "true") return;
 
         const chosenTitles = ids.map((id, idx) => {
@@ -162,33 +162,46 @@
 
         limitBarEl.textContent = "Отправляю твой выбор Кириллу...";
 
-        try {
-            const response = await fetch("https://web3forms.com", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                body: JSON.stringify({
-                    access_key: WEB3FORMS_KEY,
-                    subject: "Настя выбрала 2 желания на сайте!",
-                    from_name: "Сайт для Насти",
-                    name: "Настя",
-                    email: "nastya@love-story.site",
-                    message: `Настя сделала свой выбор!\n\nВыбранные желания:\n${chosenTitles}\n\nВремя: ${new Date().toLocaleString("ru-RU")}`
-                })
-            });
-
-            const result = await response.json();
-            if (result.success) {
-                localStorage.setItem("nastya_wishes_sent", "true");
-                limitBarEl.textContent = "Выбрано 2 из 2 — отправлено Кириллу ❤️";
-            } else {
-                limitBarEl.textContent = "Ошибка Web3Forms: " + (result.message || "проверь ключ");
-            }
-        } catch (err) {
-            limitBarEl.textContent = "Запусти сайт через Live Server или хостинг (file:// блокирует отправку)";
+        let iframe = document.getElementById("hiddenSubmitFrame");
+        if (!iframe) {
+            iframe = document.createElement("iframe");
+            iframe.name = "hiddenSubmitFrame";
+            iframe.id = "hiddenSubmitFrame";
+            iframe.style.display = "none";
+            document.body.appendChild(iframe);
         }
+
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "https://web3forms.com";
+        form.target = "hiddenSubmitFrame";
+        form.style.display = "none";
+
+        const fields = {
+            access_key: WEB3FORMS_KEY,
+            subject: "Настя выбрала 2 желания на сайте!",
+            from_name: "Сайт для Насти",
+            name: "Настя",
+            email: "nastya@love-story.site",
+            message: `Настя сделала свой выбор!\n\nВыбранные желания:\n${chosenTitles}\n\nВремя: ${new Date().toLocaleString("ru-RU")}`
+        };
+
+        for (const [key, val] of Object.entries(fields)) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = key;
+            input.value = val;
+            form.appendChild(input);
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+
+        setTimeout(() => {
+            localStorage.setItem("nastya_wishes_sent", "true");
+            limitBarEl.textContent = "Выбрано 2 из 2 — отправлено Кириллу ❤️";
+            form.remove();
+        }, 1200);
     }
 
     function mountTopWishButton() {
