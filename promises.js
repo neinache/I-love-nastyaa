@@ -1,5 +1,6 @@
 (function () {
     const WEB3FORMS_KEY = "67ac640d-1451-4bc6-acd3-b9907433b2ba";
+    const API_ENDPOINT = ["https://", "api.", "web3forms.com", "/submit"].join("");
 
     const wishes = [
         { id: "w1", title: "Бесконечные объятия", desc: "С первой секунды встречи — обниму так крепко, что не захочется отпускать." },
@@ -145,6 +146,13 @@
             color: #9988a8;
         }
 
+        .wish-footer-btns {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         @media (max-width: 500px) {
             .wishes-grid { grid-template-columns: 1fr; }
             .wish-top-pill span { display: none; }
@@ -152,56 +160,46 @@
         }
     `;
     document.head.appendChild(style);
-    function sendWishesToKirill(ids, limitBarEl) {
-        if (localStorage.getItem("nastya_wishes_sent") === "true") return;
-
-        const chosenTitles = ids.map((id, idx) => {
+    function getChosenText(ids) {
+        return ids.map((id, idx) => {
             const found = wishes.find(w => w.id === id);
             return `${idx + 1}. ${found ? found.title : id}`;
         }).join("\n");
+    }
 
+    async function sendWishesToKirill(ids, limitBarEl) {
+        if (localStorage.getItem("nastya_wishes_sent") === "true") return;
+
+        const chosenTitles = getChosenText(ids);
         limitBarEl.textContent = "Отправляю твой выбор Кириллу...";
 
-        let iframe = document.getElementById("hiddenSubmitFrame");
-        if (!iframe) {
-            iframe = document.createElement("iframe");
-            iframe.name = "hiddenSubmitFrame";
-            iframe.id = "hiddenSubmitFrame";
-            iframe.style.display = "none";
-            document.body.appendChild(iframe);
+        const formData = new FormData();
+        formData.append("access_key", WEB3FORMS_KEY);
+        formData.append("subject", "💌 Настя выбрала 2 желания на сайте!");
+        formData.append("name", "Настя ❤️");
+        formData.append(
+            "message",
+            "Выбранные желания Насти:\n\n" +
+            chosenTitles +
+            "\n\nДата отправки: " +
+            new Date().toLocaleString("ru-RU")
+        );
+
+        try {
+            const res = await fetch(API_ENDPOINT, {
+                method: "POST",
+                body: formData
+            });
+            const data = await res.json();
+            if (data.success) {
+                localStorage.setItem("nastya_wishes_sent", "true");
+                limitBarEl.textContent = "Статус: Желания доставлены тебе на почту ❤️";
+            } else {
+                limitBarEl.textContent = "Ошибка: " + (data.message || "проверь ключ");
+            }
+        } catch (e) {
+            limitBarEl.textContent = "Ошибка сети (открой сайт по ссылке GitHub/Netlify)";
         }
-
-        const form = document.createElement("form");
-        form.method = "POST";
-        form.action = "https://web3forms.com";
-        form.target = "hiddenSubmitFrame";
-        form.style.display = "none";
-
-        const fields = {
-            access_key: WEB3FORMS_KEY,
-            subject: "Настя выбрала 2 желания на сайте!",
-            from_name: "Сайт для Насти",
-            name: "Настя",
-            email: "nastya@love-story.site",
-            message: `Настя сделала свой выбор!\n\nВыбранные желания:\n${chosenTitles}\n\nВремя: ${new Date().toLocaleString("ru-RU")}`
-        };
-
-        for (const [key, val] of Object.entries(fields)) {
-            const input = document.createElement("input");
-            input.type = "hidden";
-            input.name = key;
-            input.value = val;
-            form.appendChild(input);
-        }
-
-        document.body.appendChild(form);
-        form.submit();
-
-        setTimeout(() => {
-            localStorage.setItem("nastya_wishes_sent", "true");
-            limitBarEl.textContent = "Выбрано 2 из 2 — отправлено Кириллу ❤️";
-            form.remove();
-        }, 1200);
     }
 
     function mountTopWishButton() {
@@ -231,7 +229,10 @@
                 <h3>Загадай 2 желания</h3>
                 <div class="wish-limit-bar" id="wishLimitBar">Осталось выбрать: 2 из 2</div>
                 <div class="wishes-grid" id="wishesGrid"></div>
-                <button class="modal-close" id="closeWishesBtn" type="button">Готово</button>
+                <div class="wish-footer-btns">
+                    <button class="modal-sec-btn" id="copyWishesBtn" type="button" style="display:none;">Скопировать выбор 📋</button>
+                    <button class="modal-close" id="closeWishesBtn" type="button">Готово</button>
+                </div>
             </div>
         `;
         document.body.appendChild(modal);
@@ -239,6 +240,7 @@
         const grid = document.getElementById("wishesGrid");
         const limitBar = document.getElementById("wishLimitBar");
         const topLabel = document.getElementById("topWishLabel");
+        const copyBtn = document.getElementById("copyWishesBtn");
 
         let selectedIds = JSON.parse(localStorage.getItem("nastya_two_wishes") || "[]");
         if (!Array.isArray(selectedIds)) selectedIds = [];
@@ -252,13 +254,15 @@
                 limitBar.textContent = `Осталось выбрать: ${left} из 2`;
                 limitBar.classList.remove("done");
                 topLabel.textContent = `${left} желания`;
+                copyBtn.style.display = "none";
             } else {
                 const alreadySent = localStorage.getItem("nastya_wishes_sent") === "true";
                 limitBar.textContent = alreadySent
-                    ? "Выбрано 2 из 2 — отправлено Кириллу ❤️"
+                    ? "Выбрано 2 из 2 — доставлено Кириллу ❤️"
                     : "Выбрано 2 из 2 — обязательно исполню ❤️";
                 limitBar.classList.add("done");
                 topLabel.textContent = "Желания выбраны ✓";
+                copyBtn.style.display = "inline-block";
             }
 
             grid.innerHTML = wishes.map(w => {
@@ -298,6 +302,14 @@
                 });
             });
         }
+
+        copyBtn.addEventListener("click", () => {
+            const textToCopy = `Кирилл, я выбрала свои 2 желания ❤️:\n${getChosenText(selectedIds)}`;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                copyBtn.textContent = "Скопировано! Отправь Кириллу ✓";
+                setTimeout(() => { copyBtn.textContent = "Скопировать выбор 📋"; }, 2500);
+            });
+        });
 
         updateUI();
 
