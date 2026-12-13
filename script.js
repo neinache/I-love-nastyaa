@@ -138,7 +138,7 @@ playPauseBtn.addEventListener("click", () => {
     }
 });
 
-let lastVolume = 0.5;
+let lastVolume = 0.08;
 muteBtn.addEventListener("click", () => {
     if (bgMusic.volume > 0) {
         lastVolume = bgMusic.volume;
@@ -146,7 +146,7 @@ muteBtn.addEventListener("click", () => {
         volumeSlider.value = 0;
         updateVolIcons(true);
     } else {
-        bgMusic.volume = lastVolume || 0.6;
+        bgMusic.volume = lastVolume || 0.08;
         volumeSlider.value = bgMusic.volume;
         updateVolIcons(false);
     }
