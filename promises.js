@@ -1,5 +1,5 @@
 (function () {
-    const WEB3FORMS_KEY = "67ac640d-1451-4bc6-acd3-b9907433b2ba";
+    const WEB3FORMS_KEY = "3f6ad504-598f-4540-b135-79f7110442c5";
     const API_ENDPOINT = ["https://", "api.", "web3forms.com", "/submit"].join("");
 
     const wishes = [

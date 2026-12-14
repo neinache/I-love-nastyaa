@@ -25,7 +25,7 @@ const chapters = [
     { tl: "heart", tr: "crown", num: "Глава 17", title: "Наша семья", text: "Когда я смотрю в будущее, я вижу там только тебя. Вижу наш уютный дом, наш смех и наших будущих детей, у которых будет самая лучшая и любящая мама на свете." },
     { tl: "spark", tr: "heart", num: "Глава 18", title: "Спасибо тебе за всё", text: "Спасибо за твоё терпение, за твою нежность, за то, что веришь в нас и ждёшь. Ты даже не представляешь, насколько сильно я это ценю." },
     { tl: "infinity", tr: "infinity", num: "Глава 19", title: "Ты — моя навсегда", text: "Это не просто временная влюблённость. Это осознанное, взрослое и глубокое чувство. Я хочу пройти с тобой всю жизнь от начала и до самого конца." },
-    { tl: "crown", tr: "heart", num: "Глава 20 — Главная", title: "Я безумно тебя люблю, Настя", text: "Если бы мне дали шанс прожить жизнь заново, я бы снова нашёл тебя и влюбился бы ещё сильнее. Ты — моё всё. Скоро буду рядом, твой Кирилл", final: true }
+    { tl: "crown", tr: "heart", num: "Глава 20 — Главная", title: "Я безумно тебя люблю, Малышка", text: "Если бы мне дали шанс прожить жизнь заново, я бы снова нашёл тебя и влюбился бы ещё сильнее. Ты — моё всё. Скоро буду рядом, твой Кирилл", final: true }
 ];
 
 const sliderWrapper = document.getElementById("sliderWrapper");
@@ -138,7 +138,7 @@ playPauseBtn.addEventListener("click", () => {
     }
 });
 
-let lastVolume = 0.08;
+let lastVolume = 0.2;
 muteBtn.addEventListener("click", () => {
     if (bgMusic.volume > 0) {
         lastVolume = bgMusic.volume;
@@ -146,7 +146,7 @@ muteBtn.addEventListener("click", () => {
         volumeSlider.value = 0;
         updateVolIcons(true);
     } else {
-        bgMusic.volume = lastVolume || 0.08;
+        bgMusic.volume = lastVolume || 0.2;
         volumeSlider.value = bgMusic.volume;
         updateVolIcons(false);
     }
